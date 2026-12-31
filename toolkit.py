@@ -5,6 +5,7 @@ import platform
 import shutil
 from pathlib import Path
 from hardware import hardware_inventory
+from advisor import vram_inventory, recommend
 
 TOOLS = ("python", "git", "docker", "ollama", "pwsh", "nvidia-smi")
 
@@ -22,10 +23,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--json", action="store_true", help="Print JSON")
     parser.add_argument("--hardware", action="store_true", help="Include Windows hardware inventory")
+    parser.add_argument("--advisor", action="store_true", help="Estimate NVIDIA GPU model memory budgets")
     args = parser.parse_args()
     report = inventory()
     if args.hardware:
         report['hardware'] = hardware_inventory()
+    if args.advisor:
+        report['vram'] = vram_inventory()
+        report['advisor'] = recommend(report['vram'])
     if args.json:
         print(json.dumps(report, indent=2))
     else:
