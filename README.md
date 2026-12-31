@@ -10,7 +10,9 @@ A lightweight, open-source environment diagnostic toolkit for local AI developme
 - Available disk space on the current drive
 - PATH checks for Python, Git, Docker, Ollama, PowerShell and NVIDIA SMI
 - Human-readable and JSON output
-- Optional Windows CPU names, core counts, GPU names and total RAM via CIM (no VRAM measurement)
+- Optional NVIDIA VRAM total/free inventory via nvidia-smi
+- Approximate 4-bit model size guidance based on free VRAM on a single GPU; not a compatibility guarantee
+- Optional Windows CPU names, core counts, GPU names and total RAM via CIM 
 
 PATH detection does not confirm that a tool is operational. No network requests, automatic installation, credentials collection or telemetry are implemented.
 
@@ -24,17 +26,20 @@ cd local-ai-toolkit
 python toolkit.py
 python toolkit.py --json
 python toolkit.py --hardware --json
+python toolkit.py --advisor --json
 python -m unittest discover -s tests
 ```
 
 ## Roadmap
 
 - [x] Basic Windows CPU, GPU and RAM inventory
-- [ ] Model compatibility guidance
+- [x] Preliminary NVIDIA VRAM-based model size guidance
+- [ ] CPU and non-NVIDIA guidance
 - [ ] Opt-in provider connectivity checks
 - [ ] Local report export
 - [x] Windows CI configuration
-- [ ] Validate CI results and publish stable release
+- [x] Initial Windows CI runs passed
+- [ ] Validate expanded tests and publish stable release
 
 ## Português
 
