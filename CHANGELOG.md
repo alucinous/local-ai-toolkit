@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased — candidate for 0.1.0
+## 0.1.0 — 2026-12-31
 
 - Local environment and Windows hardware inventory.
 - NVIDIA VRAM detection and approximate model-size guidance.
@@ -10,7 +10,7 @@
 - Windows CI and unit tests.
 - Optional Tkinter desktop preview.
 
-A stable release has not yet been published.
+Published as a pre-release; a stable release has not yet been published.
 
 ### Validation
 
