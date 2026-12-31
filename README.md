@@ -9,12 +9,14 @@ A lightweight, open-source environment diagnostic toolkit for local AI developme
 - OS, architecture and Python version inventory
 - Available disk space on the current drive
 - PATH checks for Python, Git, Docker, Ollama, PowerShell and NVIDIA SMI
-- Human-readable and JSON output
+- Human-readable and JSON output, plus optional local JSON/TXT export without overwriting
+- CPU model-size estimates based on installed RAM, with reserved headroom
+- Optional local Ollama version check
 - Optional NVIDIA VRAM total/free inventory via nvidia-smi
 - Approximate 4-bit model size guidance based on free VRAM on a single GPU; not a compatibility guarantee
 - Optional Windows CPU names, core counts, GPU names and total RAM via CIM 
 
-PATH detection does not confirm that a tool is operational. No network requests, automatic installation, credentials collection or telemetry are implemented.
+PATH detection does not confirm that a tool is operational. No external network requests, automatic installation, credentials collection or telemetry are implemented. The optional --ollama flag contacts only the fixed local loopback endpoint.
 
 ## Quick start
 
@@ -27,6 +29,8 @@ python toolkit.py
 python toolkit.py --json
 python toolkit.py --hardware --json
 python toolkit.py --advisor --json
+python toolkit.py --ollama --json
+python toolkit.py --hardware --advisor --output report.json
 python -m unittest discover -s tests
 ```
 
@@ -34,9 +38,11 @@ python -m unittest discover -s tests
 
 - [x] Basic Windows CPU, GPU and RAM inventory
 - [x] Preliminary NVIDIA VRAM-based model size guidance
-- [ ] CPU and non-NVIDIA guidance
-- [ ] Opt-in provider connectivity checks
-- [ ] Local report export
+- [x] Preliminary CPU/RAM guidance
+- [ ] Non-NVIDIA GPU guidance
+- [x] Opt-in local Ollama connectivity check
+- [ ] External provider checks
+- [x] Local report export
 - [x] Windows CI configuration
 - [x] Initial Windows CI runs passed
 - [ ] Validate expanded tests and publish stable release
