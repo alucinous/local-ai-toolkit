@@ -11,3 +11,10 @@
 - Optional Tkinter desktop preview.
 
 A stable release has not yet been published.
+
+### Validation
+
+- 17 unit tests passed on a Windows desktop.
+- Desktop diagnostic collection and JSON export confirmed.
+- CLI TXT export, overwrite rejection, and local Ollama connectivity confirmed.
+- NVIDIA VRAM unavailable path confirmed; live VRAM detection on supported hardware remains unverified.
