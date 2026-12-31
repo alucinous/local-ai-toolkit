@@ -4,6 +4,7 @@ import json
 import platform
 import shutil
 from pathlib import Path
+from hardware import hardware_inventory
 
 TOOLS = ("python", "git", "docker", "ollama", "pwsh", "nvidia-smi")
 
@@ -20,8 +21,11 @@ def inventory():
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--json", action="store_true", help="Print JSON")
+    parser.add_argument("--hardware", action="store_true", help="Include Windows hardware inventory")
     args = parser.parse_args()
     report = inventory()
+    if args.hardware:
+        report['hardware'] = hardware_inventory()
     if args.json:
         print(json.dumps(report, indent=2))
     else:
