@@ -8,5 +8,6 @@
 - Optional loopback Ollama version check.
 - JSON and TXT report export with no overwrite.
 - Windows CI and unit tests.
+- Optional Tkinter desktop preview.
 
 A stable release has not yet been published.
