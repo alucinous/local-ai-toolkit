@@ -34,6 +34,10 @@ python toolkit.py --hardware --advisor --output report.json
 python -m unittest discover -s tests
 ```
 
+## Desktop preview
+
+Run `python gui.py` with a Python installation that includes Tkinter. Diagnostics run in a background thread. Local Ollama checks are opt-in and report exports never overwrite existing files. The desktop interface has not yet been manually validated.
+
 ## Roadmap
 
 - [x] Basic Windows CPU, GPU and RAM inventory
@@ -45,7 +49,9 @@ python -m unittest discover -s tests
 - [x] Local report export
 - [x] Windows CI configuration
 - [x] Initial Windows CI runs passed
-- [ ] Validate expanded tests and publish stable release
+- [x] Expanded CLI tests passed before desktop preview
+- [x] Optional desktop interface preview
+- [ ] Manual desktop validation and release
 
 ## Português
 
