@@ -2,7 +2,7 @@
 
 A lightweight, open-source environment diagnostic toolkit for local AI development on Windows.
 
-**Status:** early prototype; not yet a stable release.
+**Status:** 0.1.0 release candidate; automated tests and initial Windows desktop smoke test passed. No release tag published yet.
 
 ## Features implemented
 
@@ -36,7 +36,7 @@ python -m unittest discover -s tests
 
 ## Desktop preview
 
-Run `python gui.py` with a Python installation that includes Tkinter. Diagnostics run in a background thread. Local Ollama checks are opt-in and report exports never overwrite existing files. The desktop interface has not yet been manually validated.
+Run `python gui.py` with a Python installation that includes Tkinter. Diagnostics run in a background thread. Local Ollama checks are opt-in and report exports never overwrite existing files. The desktop interface has been manually smoke-tested on Windows, including diagnostic collection and JSON export.
 
 ## Roadmap
 
@@ -51,7 +51,8 @@ Run `python gui.py` with a Python installation that includes Tkinter. Diagnostic
 - [x] Initial Windows CI runs passed
 - [x] Expanded CLI tests passed before desktop preview
 - [x] Optional desktop interface preview
-- [ ] Manual desktop validation and release
+- [x] Initial Windows desktop smoke test
+- [ ] Publish release tag
 
 ## Português
 
