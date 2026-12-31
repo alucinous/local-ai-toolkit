@@ -6,6 +6,7 @@ import shutil
 from pathlib import Path
 from hardware import hardware_inventory
 from advisor import vram_inventory, recommend
+from diagnostics import cpu_guidance, ollama_check, export_report
 
 TOOLS = ("python", "git", "docker", "ollama", "pwsh", "nvidia-smi")
 
@@ -24,13 +25,24 @@ def main():
     parser.add_argument("--json", action="store_true", help="Print JSON")
     parser.add_argument("--hardware", action="store_true", help="Include Windows hardware inventory")
     parser.add_argument("--advisor", action="store_true", help="Estimate NVIDIA GPU model memory budgets")
+    parser.add_argument("--ollama", action="store_true", help="Check local Ollama version endpoint")
+    parser.add_argument("--output", help="Create a new JSON or TXT report")
     args = parser.parse_args()
     report = inventory()
-    if args.hardware:
+    if args.hardware or args.advisor:
         report['hardware'] = hardware_inventory()
     if args.advisor:
         report['vram'] = vram_inventory()
         report['advisor'] = recommend(report['vram'])
+    if args.advisor:
+        report['cpu_advisor'] = cpu_guidance(report['hardware'])
+    if args.ollama:
+        report['ollama'] = ollama_check()
+    if args.output:
+        try:
+            export_report(report, args.output)
+        except (OSError, ValueError) as exc:
+            parser.error(str(exc))
     if args.json:
         print(json.dumps(report, indent=2))
     else:
