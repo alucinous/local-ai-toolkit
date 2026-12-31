@@ -1,2 +1,42 @@
-# local-ai-toolkit
-Open-source toolkit for local AI environments on Windows
+# Local AI Toolkit
+
+A lightweight, open-source environment diagnostic toolkit for local AI development on Windows.
+
+**Status:** early prototype; not yet a stable release.
+
+## Features implemented
+
+- OS, architecture and Python version inventory
+- Available disk space on the current drive
+- PATH checks for Python, Git, Docker, Ollama, PowerShell and NVIDIA SMI
+- Human-readable and JSON output
+
+PATH detection does not confirm that a tool is operational. No network requests, automatic installation, credentials collection or telemetry are implemented.
+
+## Quick start
+
+Requires Python 3.10+ and Git to clone. No third-party Python packages are required.
+
+```powershell
+git clone https://github.com/alucinous/local-ai-toolkit.git
+cd local-ai-toolkit
+python toolkit.py
+python toolkit.py --json
+python -m unittest discover -s tests
+```
+
+## Roadmap
+
+- [ ] Windows CPU, GPU and RAM inventory
+- [ ] Model compatibility guidance
+- [ ] Opt-in provider connectivity checks
+- [ ] Local report export
+- [ ] Windows CI and stable release
+
+## Português
+
+Ferramenta de diagnóstico de ambientes de IA local no Windows. O protótipo identifica o sistema, espaço livre e ferramentas disponíveis no PATH. Não instala programas nem envia dados. Consulte os comandos acima para executar e testar.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Licensed under [MIT](LICENSE).
