@@ -2,7 +2,7 @@
 
 A lightweight, open-source environment diagnostic toolkit for local AI development on Windows.
 
-**Status:** 0.1.0 release candidate; automated tests and initial Windows desktop smoke test passed. No release tag published yet.
+**Status:** [v0.1.0 public preview](https://github.com/alucinous/local-ai-toolkit/releases/tag/v0.1.0); automated tests and initial Windows desktop smoke test passed.
 
 ## Features implemented
 
@@ -52,7 +52,7 @@ Run `python gui.py` with a Python installation that includes Tkinter. Diagnostic
 - [x] Expanded CLI tests passed before desktop preview
 - [x] Optional desktop interface preview
 - [x] Initial Windows desktop smoke test
-- [ ] Publish release tag
+- [x] Publish v0.1.0 pre-release
 
 ## Português
 
