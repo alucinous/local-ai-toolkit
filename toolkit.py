@@ -8,6 +8,7 @@ from hardware import hardware_inventory
 from advisor import vram_inventory, recommend
 from diagnostics import cpu_guidance, ollama_check, export_report
 from readiness import readiness_report, installed_models
+from comparison import compare_reports
 
 TOOLS = ("python", "git", "docker", "ollama", "pwsh", "nvidia-smi")
 
@@ -29,22 +30,31 @@ def main():
     parser.add_argument("--ollama", action="store_true", help="Check local Ollama version endpoint")
     parser.add_argument("--readiness", action="store_true", help="Check fixed local Ollama, Docker, n8n and AlumiCitadel services")
     parser.add_argument("--models", action="store_true", help="List installed Ollama model names and sizes without inference")
+    parser.add_argument("--compare", nargs=2, metavar=("BEFORE", "AFTER"), help="Compare two saved JSON reports offline")
     parser.add_argument("--output", help="Create a new JSON or TXT report")
     args = parser.parse_args()
-    report = inventory()
-    if args.hardware or args.advisor:
-        report['hardware'] = hardware_inventory()
-    if args.advisor:
-        report['vram'] = vram_inventory()
-        report['advisor'] = recommend(report['vram'])
-    if args.advisor:
-        report['cpu_advisor'] = cpu_guidance(report['hardware'])
-    if args.ollama:
-        report['ollama'] = ollama_check()
-    if args.readiness:
-        report['readiness'] = readiness_report()
-    if args.models:
-        report['ollama_models'] = installed_models()
+    if args.compare:
+        if any((args.hardware,args.advisor,args.ollama,args.readiness,args.models)):
+            parser.error("--compare cannot be combined with live inventory options")
+        try:
+            report = compare_reports(*args.compare)
+        except (OSError, ValueError, RecursionError):
+            parser.error("Unable to compare reports; check that both are valid bounded toolkit JSON files")
+    else:
+        report = inventory()
+        if args.hardware or args.advisor:
+            report['hardware'] = hardware_inventory()
+        if args.advisor:
+            report['vram'] = vram_inventory()
+            report['advisor'] = recommend(report['vram'])
+        if args.advisor:
+            report['cpu_advisor'] = cpu_guidance(report['hardware'])
+        if args.ollama:
+            report['ollama'] = ollama_check()
+        if args.readiness:
+            report['readiness'] = readiness_report()
+        if args.models:
+            report['ollama_models'] = installed_models()
     if args.output:
         try:
             export_report(report, args.output)

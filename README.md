@@ -10,6 +10,7 @@ A lightweight, open-source environment diagnostic toolkit for local AI developme
 - Available disk space on the current drive
 - PATH checks for Python, Git, Docker, Ollama, PowerShell and NVIDIA SMI
 - Human-readable and JSON output, plus optional local JSON/TXT export without overwriting
+- Offline comparison of two previously saved JSON reports (development preview)
 - CPU model-size estimates based on installed RAM, with reserved headroom
 - Optional local Ollama version and installed-model inventory checks (including remote-entry markers)
 - Opt-in service readiness for Docker, n8n, Ollama and AlumiCitadel
@@ -36,6 +37,31 @@ python toolkit.py --hardware --advisor --output report.json
 python -m unittest discover -s tests
 ```
 
+## Compare diagnostics (development preview)
+
+Collect a report before changing the local environment, then collect another
+afterwards from the same machine and current drive. Compare them without
+probing any service:
+
+```powershell
+python toolkit.py --hardware --readiness --models --output before.json --json
+# Make the intended environment changes separately.
+python toolkit.py --hardware --readiness --models --output after.json --json
+python toolkit.py --compare before.json after.json --json --output comparison.json
+```
+
+The comparison reports changed tool availability, Python/OS/architecture,
+disk and total RAM deltas, fixed-service readiness changes and model names
+added/removed/modified (including remote markers). If optional data was not
+collected or model inventory was unavailable, it is not treated as a removal.
+Legacy JSON reports without the newer optional sections are accepted. The
+comparison reads only the selected files (up to 2 MiB each), validates known
+fields, ignores unknown fields and does not copy credentials or paths.
+Live collection flags cannot be combined with `--compare`. Model names
+and environment details may still be private: review before sharing. The
+reported deltas assume the same machine and drive; the toolkit cannot verify
+that identity and does not infer performance or actual inference from readiness.
+
 ## Desktop preview
 
 Run `python gui.py` with a Python installation that includes Tkinter. Diagnostics run in a background thread. Local service and model inventory checks are opt-in and report exports never overwrite existing files. The desktop interface has been manually smoke-tested on Windows, including diagnostic collection and JSON export.
@@ -50,6 +76,7 @@ Run `python gui.py` with a Python installation that includes Tkinter. Diagnostic
 - [x] Opt-in fixed-service readiness and installed model inventory (development preview)
 - [ ] External provider checks
 - [x] Local report export
+- [x] Offline report comparison (development preview)
 - [x] Windows CI configuration
 - [x] Initial Windows CI runs passed
 - [x] Windows CI matrix for Python 3.10 and 3.12 (development workflow)
