@@ -9,6 +9,8 @@
 
 - Add offline Nemotron RAM/disk planning based on dated advertised model sizes; flag explicit cloud tags as well as remote inventory metadata. No hosted calls, downloads or compatibility guarantee.
 
+- Add offline AlumiCitadel model audit summary for schemas 1 and 2, with bounded validation, mismatch categories and provider timing/memory sample counts; no model calls or automatic routing.
+
 ## 0.1.0 — 2026-12-31
 
 - Local environment and Windows hardware inventory.

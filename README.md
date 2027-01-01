@@ -39,6 +39,24 @@ python toolkit.py --hardware --advisor --output report.json
 python -m unittest discover -s tests
 ```
 
+## Offline AlumiCitadel audit summary (development preview)
+
+Select a JSON report created by the AlumiCitadel `audit-models` command
+(schema 1 or its `--extended` schema 2). The Toolkit validates known fields
+and scores, summarizes token counts, elapsed time, mismatch categories and
+available provider timing/memory samples. It does not rerun inference or
+inspect a workspace, and never treats a passing audit as production approval.
+
+```powershell
+python toolkit.py --audit-summary E:\Audits\citadel-audit.json --json
+```
+
+Use the documented `--output` flag to create a new report, without
+overwriting existing files. The reader does not echo prompt or response
+text. Token counts are not directly comparable across tokenizers; memory
+samples are system-wide, not model peak memory. This option is mutually
+exclusive with live inventory and comparison options.
+
 ## NVIDIA model planning (development preview)
 
 ```powershell
