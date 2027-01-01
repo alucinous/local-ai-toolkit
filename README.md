@@ -43,7 +43,7 @@ python -m unittest discover -s tests
 
 Select a JSON report created by the AlumiCitadel `audit-models` command
 (schema 1 or its `--extended` schema 2). The Toolkit validates known fields
-and scores, summarizes token counts, elapsed time, mismatch categories and
+and scores, reports narrowly tested experimental routing candidates (no automatic activation), summarizes token counts, elapsed time, mismatch categories and
 available provider timing/memory samples. It does not rerun inference or
 inspect a workspace, and never treats a passing audit as production approval.
 
