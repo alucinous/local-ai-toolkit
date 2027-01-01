@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Add explicit local readiness checks for Docker, Ollama, n8n and AlumiCitadel, plus bounded installed-model inventory.
+- Keep all checks opt-in, reject unexpected responses, ignore proxies and remote Docker contexts, and expose the options in CLI and desktop UI.
+
 ## 0.1.0 — 2026-12-31
 
 - Local environment and Windows hardware inventory.

@@ -11,12 +11,13 @@ A lightweight, open-source environment diagnostic toolkit for local AI developme
 - PATH checks for Python, Git, Docker, Ollama, PowerShell and NVIDIA SMI
 - Human-readable and JSON output, plus optional local JSON/TXT export without overwriting
 - CPU model-size estimates based on installed RAM, with reserved headroom
-- Optional local Ollama version check
+- Optional local Ollama version and installed-model inventory checks (including remote-entry markers)
+- Opt-in service readiness for Docker, n8n, Ollama and AlumiCitadel
 - Optional NVIDIA VRAM total/free inventory via nvidia-smi
 - Approximate 4-bit model size guidance based on free VRAM on a single GPU; not a compatibility guarantee
 - Optional Windows CPU names, core counts, GPU names and total RAM via CIM 
 
-PATH detection does not confirm that a tool is operational. No external network requests, automatic installation, credentials collection or telemetry are implemented. The optional --ollama flag contacts only the fixed local loopback endpoint.
+PATH detection does not confirm that a tool is operational. No external network requests, automatic installation, credentials collection or telemetry are implemented. The optional `--ollama`, `--models` and `--readiness` flags contact only fixed loopback endpoints or the explicitly local Docker engine. Readiness does not prove real inference or workflow execution; no model or image is downloaded. Model inventory reports names, sizes and remote markers, never remote addresses; a non-marked entry is not proof of offline execution.
 
 ## Quick start
 
@@ -30,13 +31,14 @@ python toolkit.py --json
 python toolkit.py --hardware --json
 python toolkit.py --advisor --json
 python toolkit.py --ollama --json
+python toolkit.py --readiness --models --json
 python toolkit.py --hardware --advisor --output report.json
 python -m unittest discover -s tests
 ```
 
 ## Desktop preview
 
-Run `python gui.py` with a Python installation that includes Tkinter. Diagnostics run in a background thread. Local Ollama checks are opt-in and report exports never overwrite existing files. The desktop interface has been manually smoke-tested on Windows, including diagnostic collection and JSON export.
+Run `python gui.py` with a Python installation that includes Tkinter. Diagnostics run in a background thread. Local service and model inventory checks are opt-in and report exports never overwrite existing files. The desktop interface has been manually smoke-tested on Windows, including diagnostic collection and JSON export.
 
 ## Roadmap
 
@@ -45,10 +47,12 @@ Run `python gui.py` with a Python installation that includes Tkinter. Diagnostic
 - [x] Preliminary CPU/RAM guidance
 - [ ] Non-NVIDIA GPU guidance
 - [x] Opt-in local Ollama connectivity check
+- [x] Opt-in fixed-service readiness and installed model inventory (development preview)
 - [ ] External provider checks
 - [x] Local report export
 - [x] Windows CI configuration
 - [x] Initial Windows CI runs passed
+- [x] Windows CI matrix for Python 3.10 and 3.12 (development workflow)
 - [x] Expanded CLI tests passed before desktop preview
 - [x] Optional desktop interface preview
 - [x] Initial Windows desktop smoke test
@@ -61,3 +65,5 @@ Ferramenta de diagnóstico de ambientes de IA local no Windows. O protótipo ide
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). Licensed under [MIT](LICENSE).
+
+See [engineering references](REFERENCES.md) for upstream interface and design references.

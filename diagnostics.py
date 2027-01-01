@@ -1,8 +1,7 @@
 """Optional local-only diagnostics and report export."""
 import json
 from pathlib import Path
-import urllib.request
-import urllib.error
+from readiness import ollama_version
 
 def cpu_guidance(hardware):
     ram = hardware.get("ram_bytes")
@@ -15,18 +14,7 @@ def cpu_guidance(hardware):
             "warning": "Installed RAM estimate, not free RAM. CPU instruction support and speed are not verified."}
 
 def ollama_check():
-    # Fixed loopback endpoint, no proxies or redirects, no credentials.
-    class NoRedirect(urllib.request.HTTPRedirectHandler):
-        def redirect_request(self, *args, **kwargs):
-            return None
-    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect())
-    try:
-        with opener.open("http://127.0.0.1:11434/api/version", timeout=3) as response:
-            data = json.loads(response.read(4096))
-        version = data.get("version") if isinstance(data, dict) else None
-        return {"status": "ok", "version": version} if isinstance(version, str) else {"status": "unexpected_response"}
-    except (OSError, ValueError):
-        return {"status": "unavailable"}
+    return ollama_version()
 
 def export_report(report, destination):
     path = Path(destination)
