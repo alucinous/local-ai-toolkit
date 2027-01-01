@@ -104,3 +104,28 @@ class AuditSummaryTests(unittest.TestCase):
         with patch("sys.argv",["toolkit.py","--audit-summary","fixture.json","--models"]), self.assertRaises(SystemExit):
             toolkit.main()
         inventory.assert_not_called()
+
+class RoutingAdvisoryTests(unittest.TestCase):
+    def test_partial_result_is_not_automatic_approval(self):
+        report=fixture(True)
+        with tempfile.TemporaryDirectory() as folder:
+            path=Path(folder)/"audit.json"
+            path.write_text(json.dumps(report),encoding="utf-8")
+            result=summarize_audit(path)
+        candidate=result["routing_advisory"]
+        self.assertEqual(candidate["candidates"]["english_literal"],["fixture:1"])
+        self.assertEqual(candidate["candidates"]["portuguese_cases"],[])
+        self.assertEqual(candidate["candidates"]["strict_json"],["fixture:1"])
+        self.assertFalse(candidate["automatic_configuration"])
+        self.assertTrue(candidate["requires_human_review"])
+        self.assertFalse(result["requested_checks_passed"])
+
+    def test_baseline_no_json_claim_and_cloud_excluded(self):
+        report=fixture()
+        report["models"][0]["model"]="fixture:cloud"
+        with tempfile.TemporaryDirectory() as folder:
+            path=Path(folder)/"audit.json"
+            path.write_text(json.dumps(report),encoding="utf-8")
+            result=summarize_audit(path)
+        self.assertFalse(result["routing_advisory"]["json_group_tested"])
+        self.assertTrue(all(not rows for rows in result["routing_advisory"]["candidates"].values()))

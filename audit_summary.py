@@ -140,7 +140,24 @@ def summarize_audit(path):
     passed = p==len(rows) and bool(results) and all(ok for _,ok in results)
     if report.get("requested_checks_passed") is not passed:
         raise ValueError("Inconsistent audit conclusion")
+    # Only advisory candidates for the exact synthetic capability groups.
+    # A passing subgroup does not approve a model for production.
+    candidates={"english_literal":[],"portuguese_cases":[],"strict_json":[]}
+    for model in models:
+        name=model["model"]
+        tag=name.rsplit(":",1)[-1].lower()
+        if p!=len(rows) or model["status"]!="completed" or tag=="cloud" or tag.endswith("-cloud"):
+            continue
+        if model["english_passed"]==3:
+            candidates["english_literal"].append(name)
+        if model["portuguese_passed"]==(9 if extended else 3):
+            candidates["portuguese_cases"].append(name)
+        if extended and model["structured_passed"]==3:
+            candidates["strict_json"].append(name)
     return {"schema_version":1,"source_audit_schema":report["schema_version"],
+            "routing_advisory":{"scope":"exact tested groups only; experimental candidates, never activation",
+                                "requires_human_review":True,"automatic_configuration":False,
+                                "candidates":candidates,"json_group_tested":extended},
             "scope":"offline summary of operator-selected report; no model invocation or production approval",
             "governance":{"passed":p,"total":len(rows)},"models":models,
             "requested_checks_passed":passed,

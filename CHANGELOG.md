@@ -11,6 +11,8 @@
 
 - Add offline AlumiCitadel model audit summary for schemas 1 and 2, with bounded validation, mismatch categories and provider timing/memory sample counts; no model calls or automatic routing.
 
+- Add advisory per-capability routing candidates from exact audit groups, excluding cloud-tagged entries and never altering model configuration.
+
 ## 0.1.0 — 2026-12-31
 
 - Local environment and Windows hardware inventory.
