@@ -10,6 +10,7 @@ from diagnostics import cpu_guidance, ollama_check, export_report
 from readiness import readiness_report, installed_models
 from comparison import compare_reports
 from model_plan import nemotron_plan
+from audit_summary import summarize_audit
 
 TOOLS = ("python", "git", "docker", "ollama", "pwsh", "nvidia-smi")
 
@@ -33,9 +34,17 @@ def main():
     parser.add_argument("--models", action="store_true", help="List installed Ollama model names and sizes without inference")
     parser.add_argument("--nemotron-plan",action="store_true",help="Offline advisory from reviewed Nemotron catalog and hardware inventory")
     parser.add_argument("--compare", nargs=2, metavar=("BEFORE", "AFTER"), help="Compare two saved JSON reports offline")
+    parser.add_argument("--audit-summary", metavar="REPORT", help="Summarize selected AlumiCitadel audit JSON locally without inference")
     parser.add_argument("--output", help="Create a new JSON or TXT report")
     args = parser.parse_args()
-    if args.compare:
+    if args.audit_summary:
+        if any((args.compare,args.hardware,args.advisor,args.ollama,args.readiness,args.models,args.nemotron_plan)):
+            parser.error("--audit-summary cannot be combined with comparison or live inventory options")
+        try:
+            report = summarize_audit(args.audit_summary)
+        except (OSError, ValueError, TypeError, RecursionError):
+            parser.error("Unable to summarize audit; select a valid bounded AlumiCitadel audit JSON file")
+    elif args.compare:
         if any((args.hardware,args.advisor,args.ollama,args.readiness,args.models,args.nemotron_plan)):
             parser.error("--compare cannot be combined with live inventory options")
         try:
