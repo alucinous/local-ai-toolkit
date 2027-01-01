@@ -13,7 +13,7 @@ class DiagnosticsTests(unittest.TestCase):
         result = diagnostics.cpu_guidance({"status":"ok","ram_bytes":16*1024**3})
         self.assertEqual(result["candidate_parameter_billions"], [3,7])
 
-    @patch("diagnostics.urllib.request.build_opener")
+    @patch("readiness.urllib.request.build_opener")
     def test_ollama_offline(self, opener):
         opener.return_value.open.side_effect = OSError()
         self.assertEqual(diagnostics.ollama_check()["status"], "unavailable")

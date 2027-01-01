@@ -8,8 +8,9 @@ from toolkit import inventory
 from hardware import hardware_inventory
 from advisor import vram_inventory, recommend
 from diagnostics import cpu_guidance, ollama_check, export_report
+from readiness import readiness_report, installed_models
 
-def collect(check_ollama=False):
+def collect(check_ollama=False, check_readiness=False, check_models=False):
     report = inventory()
     report["hardware"] = hardware_inventory()
     report["vram"] = vram_inventory()
@@ -17,6 +18,10 @@ def collect(check_ollama=False):
     report["cpu_advisor"] = cpu_guidance(report["hardware"])
     if check_ollama:
         report["ollama"] = ollama_check()
+    if check_readiness:
+        report["readiness"] = readiness_report()
+    if check_models:
+        report["ollama_models"] = installed_models()
     return report
 
 def main():
@@ -26,7 +31,11 @@ def main():
     controls = ttk.Frame(root, padding=10)
     controls.pack(fill="x")
     local = tk.BooleanVar(value=False)
-    ttk.Checkbutton(controls, text="Check local Ollama", variable=local).pack(side="left")
+    ttk.Checkbutton(controls, text="Ollama version", variable=local).pack(side="left")
+    services = tk.BooleanVar(value=False)
+    models = tk.BooleanVar(value=False)
+    ttk.Checkbutton(controls, text="Local readiness", variable=services).pack(side="left")
+    ttk.Checkbutton(controls, text="Installed models", variable=models).pack(side="left")
     output = tk.Text(root, wrap="word", state="disabled")
     output.pack(fill="both", expand=True, padx=10, pady=10)
     status = tk.StringVar(value="Ready")
@@ -34,11 +43,11 @@ def main():
     results = queue.Queue()
     report = None
 
-    def worker(check):
+    def worker(check, check_readiness, check_models):
         try:
-            results.put((collect(check), None))
+            results.put((collect(check, check_readiness, check_models), None))
         except Exception as exc:
-            results.put((None, str(exc)))
+            results.put((None, type(exc).__name__))
 
     def poll():
         nonlocal report
@@ -64,7 +73,7 @@ def main():
         run.configure(state="disabled")
         save.configure(state="disabled")
         status.set("Collecting local diagnostics...")
-        threading.Thread(target=worker, args=(local.get(),), daemon=True).start()
+        threading.Thread(target=worker, args=(local.get(), services.get(), models.get()), daemon=True).start()
         root.after(100, poll)
 
     def export():
