@@ -120,3 +120,10 @@ class ReadinessTests(unittest.TestCase):
         result=gui.collect(check_readiness=True,check_models=True)
         self.assertEqual(result["readiness"],services.return_value)
         self.assertEqual(result["ollama_models"],models.return_value)
+
+    @patch("readiness._get_json")
+    def test_known_cloud_tags_are_marked_even_without_remote_metadata(self,get):
+        get.return_value={"models":[{"name":"nemotron-3-ultra:cloud","size":0},{"name":"other:120b-cloud","size":0}]}
+        result=readiness.installed_models()
+        self.assertEqual(result["status"],"ok")
+        self.assertTrue(all(row["remote_marked"] for row in result["models"]))

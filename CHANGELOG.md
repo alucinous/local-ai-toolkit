@@ -7,6 +7,8 @@
 
 - Add offline comparison of two explicitly selected diagnostic JSON reports; distinguish absent and unavailable data from removals, validate bounded inputs and preserve no-overwrite export.
 
+- Add offline Nemotron RAM/disk planning based on dated advertised model sizes; flag explicit cloud tags as well as remote inventory metadata. No hosted calls, downloads or compatibility guarantee.
+
 ## 0.1.0 — 2026-12-31
 
 - Local environment and Windows hardware inventory.

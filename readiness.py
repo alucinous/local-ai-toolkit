@@ -74,7 +74,9 @@ def installed_models():
             names.add(name)
             # These optional fields indicate that an inventory entry may be a
             # remote stub. Never include the remote address in reports.
-            remote = any(row.get(key) not in (None, "") for key in ("remote_model", "remote_host"))
+            tag = name.rsplit(":",1)[1].lower() if ":" in name else ""
+            remote = tag == "cloud" or tag.endswith("-cloud") or any(
+                row.get(key) not in (None, "") for key in ("remote_model", "remote_host"))
             models.append({"name": name, "size_bytes": size, "remote_marked": remote})
         return {"status": "ok", "models": sorted(models, key=lambda row: row["name"])}
     except OSError:

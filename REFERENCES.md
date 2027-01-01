@@ -21,3 +21,16 @@ starts, stops, pulls, or executes inference or workflows.
 Future ideas: optional cross-platform hardware utilization, non-NVIDIA memory
 inventory, model-aware guidance using verified model metadata, and local report
 comparison. None should add network access by default.
+
+## Nemotron catalog snapshot (2027-01-01)
+
+- [Mini 4B](https://ollama.com/library/nemotron-mini:4b): local artifact ~2.7 GB.
+- [Nano tags](https://ollama.com/library/nemotron-3-nano/tags): 4B ~2.8–2.9 GB, 30B ~18–24 GB.
+- [Super tags](https://ollama.com/library/nemotron-3-super/tags): reviewed 120B Q4 ~87 GB.
+- [Ultra tags](https://ollama.com/library/nemotron-3-ultra/tags): cloud-only in this review.
+- [Ollama device requirements](https://docs.ollama.com/gpu): capability and driver checks are separate from weights and RAM.
+
+These are snapshot planning inputs, not a live model catalog or provider price
+information. No model weights or source code are included. The operator should
+review current artifact metadata, license, free RAM, model storage drive and
+actual execution before relying on a recommendation.

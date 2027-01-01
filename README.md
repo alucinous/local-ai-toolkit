@@ -16,6 +16,7 @@ A lightweight, open-source environment diagnostic toolkit for local AI developme
 - Opt-in service readiness for Docker, n8n, Ollama and AlumiCitadel
 - Optional NVIDIA VRAM total/free inventory via nvidia-smi
 - Approximate 4-bit model size guidance based on free VRAM on a single GPU; not a compatibility guarantee
+- Opt-in offline Nemotron model planning (development preview), with explicit host-trial exclusion
 - Optional Windows CPU names, core counts, GPU names and total RAM via CIM 
 
 PATH detection does not confirm that a tool is operational. No external network requests, automatic installation, credentials collection or telemetry are implemented. The optional `--ollama`, `--models` and `--readiness` flags contact only fixed loopback endpoints or the explicitly local Docker engine. Readiness does not prove real inference or workflow execution; no model or image is downloaded. Model inventory reports names, sizes and remote markers, never remote addresses; a non-marked entry is not proof of offline execution.
@@ -33,9 +34,26 @@ python toolkit.py --hardware --json
 python toolkit.py --advisor --json
 python toolkit.py --ollama --json
 python toolkit.py --readiness --models --json
+python toolkit.py --nemotron-plan --json
 python toolkit.py --hardware --advisor --output report.json
 python -m unittest discover -s tests
 ```
+
+## NVIDIA model planning (development preview)
+
+```powershell
+python toolkit.py --nemotron-plan --json
+```
+
+This read-only advisory compares a dated snapshot of advertised local model
+file sizes against conservative installed-RAM headroom and the current drive's
+free disk. Nano 4B is a candidate for constrained systems; larger variants
+may exceed the estimate. Weights are not full memory requirements and disk
+on the current drive may differ from Ollama's model storage location. The
+reviewed Ollama Ultra entry is cloud-only; the toolkit never selects it,
+downloads models, checks account billing or invokes a provider. See
+[model review](https://github.com/alucinous/alumicitadel/blob/main/docs/nvidia-model-audit.md)
+and [engineering references](REFERENCES.md).
 
 ## Compare diagnostics (development preview)
 
