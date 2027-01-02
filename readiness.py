@@ -1,5 +1,6 @@
 """Opt-in fixed local readiness probes, without service startup or credentials."""
 import json
+import http.client
 import os
 from pathlib import Path
 import re
@@ -50,7 +51,7 @@ def ollama_version():
         if not isinstance(version, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9.+_-]{0,79}", version):
             raise ValueError("Invalid version")
         return {"status": "ok", "version": version}
-    except OSError:
+    except (OSError, http.client.HTTPException):
         return {"status": "unavailable"}
     except (ValueError, RecursionError):
         return {"status": "unexpected_response"}
@@ -79,7 +80,7 @@ def installed_models():
                 row.get(key) not in (None, "") for key in ("remote_model", "remote_host"))
             models.append({"name": name, "size_bytes": size, "remote_marked": remote})
         return {"status": "ok", "models": sorted(models, key=lambda row: row["name"])}
-    except OSError:
+    except (OSError, http.client.HTTPException):
         return {"status": "unavailable", "models": []}
     except (ValueError, RecursionError):
         return {"status": "unexpected_response", "models": []}
@@ -87,7 +88,7 @@ def installed_models():
 def _health(service):
     try:
         return {"status": "ready" if _get_json(service, 4096).get("status") == "ok" else "unexpected_response"}
-    except OSError:
+    except (OSError, http.client.HTTPException):
         return {"status": "unavailable"}
     except (ValueError, RecursionError):
         return {"status": "unexpected_response"}

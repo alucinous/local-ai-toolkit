@@ -21,3 +21,12 @@ class AdvisorTests(unittest.TestCase):
     def test_threshold(self):
         data = {"status":"ok","gpus":[{"free_mib":8192}]}
         self.assertEqual(advisor.recommend(data)["candidate_parameter_billions"], [3,7])
+
+    @patch("advisor.shutil.which", return_value="nvidia-smi")
+    @patch("advisor.subprocess.run")
+    def test_bad_gpu_rows_fail_closed(self, run, which):
+        for row in (" ,100,10","GPU,100,101","GPU,-1,0","GPU,100,N/A",
+                    "GPU,2147483648,1","GPU,100"):
+            with self.subTest(row=row):
+                run.return_value.stdout = row
+                self.assertEqual(advisor.vram_inventory(),{"status":"unavailable","gpus":[]})

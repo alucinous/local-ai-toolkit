@@ -127,3 +127,12 @@ class ReadinessTests(unittest.TestCase):
         result=readiness.installed_models()
         self.assertEqual(result["status"],"ok")
         self.assertTrue(all(row["remote_marked"] for row in result["models"]))
+
+    @patch("readiness._get_json")
+    def test_broken_http_response_is_unavailable(self,get):
+        import http.client
+        for error in (http.client.IncompleteRead(b"x"),http.client.BadStatusLine("broken")):
+            get.side_effect=error
+            self.assertEqual(readiness.ollama_version(),{"status":"unavailable"})
+            self.assertEqual(readiness.installed_models(),{"status":"unavailable","models":[]})
+            self.assertEqual(readiness._health("n8n"),{"status":"unavailable"})

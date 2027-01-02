@@ -24,3 +24,22 @@ class HardwareTests(unittest.TestCase):
     def test_invalid_json(self, run, system):
         run.return_value.stdout = "invalid"
         self.assertEqual(hardware.hardware_inventory(), {"status": "unavailable"})
+
+    @patch("hardware.platform.system", return_value="Windows")
+    @patch("hardware.subprocess.run")
+    def test_validates_shape_and_drops_unknown_fields(self, run, system):
+        import json
+        valid = {"cpu":[{"Name":"Synthetic CPU","NumberOfCores":4,
+                         "NumberOfLogicalProcessors":8,"serial":"private"}],
+                 "gpu":[{"Name":"Synthetic GPU","secret":"private"}],
+                 "ram_bytes":16*1024**3}
+        run.return_value.stdout = json.dumps(valid)
+        result = hardware.hardware_inventory()
+        self.assertEqual(result["status"],"ok")
+        self.assertNotIn("private",str(result))
+        for key,value in (("ram_bytes",True),("ram_bytes",0),("gpu",{}),
+                          ("cpu",[{"Name":"x","NumberOfCores":True}]),
+                          ("gpu",[{"Name":"bad\nname"}])):
+            with self.subTest(key=key,value=value):
+                run.return_value.stdout = json.dumps({**valid,key:value})
+                self.assertEqual(hardware.hardware_inventory(),{"status":"unavailable"})

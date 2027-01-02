@@ -29,6 +29,31 @@ def hardware_inventory():
         data = json.loads(result.stdout)
         if not isinstance(data, dict) or not {"cpu", "gpu", "ram_bytes"} <= data.keys():
             return {"status": "unavailable"}
-        return {"status": "ok", "cpu": data["cpu"], "gpu": data["gpu"], "ram_bytes": data["ram_bytes"]}
-    except (OSError, subprocess.SubprocessError, ValueError):
+        ram = data["ram_bytes"]
+        if type(ram) is not int or not 0 < ram <= 2**63-1:
+            raise ValueError("Invalid RAM capacity")
+        cpu, gpu = data["cpu"], data["gpu"]
+        if not isinstance(cpu, list) or not isinstance(gpu, list):
+            raise ValueError("Invalid hardware inventory")
+        if len(cpu) > 256 or len(gpu) > 256:
+            raise ValueError("Too many hardware entries")
+        def name(row):
+            if not isinstance(row, dict):
+                raise ValueError("Invalid hardware entry")
+            value = row.get("Name")
+            if not isinstance(value, str) or not 0 < len(value) <= 256 or not value.isprintable():
+                raise ValueError("Invalid hardware name")
+            return value
+        processors = []
+        for row in cpu:
+            clean = {"Name": name(row)}
+            for key in ("NumberOfCores", "NumberOfLogicalProcessors"):
+                count = row.get(key)
+                if type(count) is not int or not 1 <= count <= 65536:
+                    raise ValueError("Invalid CPU count")
+                clean[key] = count
+            processors.append(clean)
+        return {"status": "ok", "cpu": processors,
+                "gpu": [{"Name": name(row)} for row in gpu], "ram_bytes": ram}
+    except (OSError, subprocess.SubprocessError, ValueError, RecursionError):
         return {"status": "unavailable"}

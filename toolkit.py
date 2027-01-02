@@ -12,6 +12,8 @@ from comparison import compare_reports
 from model_plan import nemotron_plan
 from audit_summary import summarize_audit
 
+VERSION = "0.2.0"
+
 TOOLS = ("python", "git", "docker", "ollama", "pwsh", "nvidia-smi")
 
 def inventory():
@@ -26,6 +28,7 @@ def inventory():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--version", action="version", version=f"Local AI Toolkit {VERSION}")
     parser.add_argument("--json", action="store_true", help="Print JSON")
     parser.add_argument("--hardware", action="store_true", help="Include Windows hardware inventory")
     parser.add_argument("--advisor", action="store_true", help="Estimate NVIDIA GPU model memory budgets")

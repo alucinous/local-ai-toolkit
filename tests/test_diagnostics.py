@@ -31,3 +31,8 @@ class DiagnosticsTests(unittest.TestCase):
             path = Path(folder)/"report.txt"
             diagnostics.export_report({"test": True}, path)
             self.assertIn("test: true", path.read_text())
+
+    def test_invalid_ram_never_generates_guidance(self):
+        for ram in (True, -1, 0, 2**63, "1024"):
+            self.assertEqual(diagnostics.cpu_guidance({"status":"ok","ram_bytes":ram}),
+                             {"status":"unavailable"})

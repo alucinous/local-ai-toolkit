@@ -4,7 +4,7 @@ import queue
 import threading
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
-from toolkit import inventory
+from toolkit import inventory, VERSION
 from hardware import hardware_inventory
 from advisor import vram_inventory, recommend
 from diagnostics import cpu_guidance, ollama_check, export_report
@@ -26,7 +26,7 @@ def collect(check_ollama=False, check_readiness=False, check_models=False):
 
 def main():
     root = tk.Tk()
-    root.title("Local AI Toolkit — Preview")
+    root.title(f"Local AI Toolkit {VERSION} — Preview")
     root.geometry("800x600")
     controls = ttk.Frame(root, padding=10)
     controls.pack(fill="x")

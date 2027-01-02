@@ -1,0 +1,48 @@
+{
+  "os": "Windows",
+  "architecture": "AMD64",
+  "python_version": "3.12.0",
+  "disk_free_bytes": 107374182400,
+  "tools": {
+    "python": true,
+    "git": true,
+    "docker": false,
+    "ollama": false,
+    "pwsh": false,
+    "nvidia-smi": false
+  },
+  "hardware": {
+    "status": "ok",
+    "cpu": [
+      {
+        "Name": "Synthetic CPU",
+        "NumberOfCores": 4,
+        "NumberOfLogicalProcessors": 8
+      }
+    ],
+    "gpu": [
+      {
+        "Name": "Synthetic GPU"
+      }
+    ],
+    "ram_bytes": 17179869184
+  },
+  "readiness": {
+    "ollama": {
+      "status": "unavailable"
+    },
+    "docker": {
+      "status": "unavailable"
+    },
+    "n8n": {
+      "status": "unavailable"
+    },
+    "alumicitadel": {
+      "status": "unavailable"
+    }
+  },
+  "ollama_models": {
+    "status": "unavailable",
+    "models": []
+  }
+}
