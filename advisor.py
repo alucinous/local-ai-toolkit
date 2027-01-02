@@ -8,15 +8,15 @@ def vram_inventory():
     if not exe:
         return {"status": "unavailable", "gpus": []}
     try:
-        result = subprocess.run([exe, "--query-gpu=name,memory.total,memory.free", "--format=csv,noheader,nounits"], capture_output=True, text=True, timeout=10, check=True)
+        result = subprocess.run([exe, "--query-gpu=name,memory.total,memory.free", "--format=csv,noheader,nounits"], capture_output=True, encoding="utf-8", errors="replace", timeout=10, check=True)
         gpus = []
         for name, total, free in csv.reader(result.stdout.splitlines()):
             total, free = int(total), int(free)
-            if not 0 <= free <= total or total <= 0:
+            if not name.strip() or not name.isprintable() or len(name) > 256 or not 0 <= free <= total or not 0 < total <= 2**31-1:
                 raise ValueError("Invalid memory")
             gpus.append({"name": name.strip(), "total_mib": total, "free_mib": free})
         return {"status": "ok" if gpus else "unavailable", "gpus": gpus}
-    except (OSError, ValueError, subprocess.SubprocessError):
+    except (OSError, ValueError, subprocess.SubprocessError, csv.Error):
         return {"status": "unavailable", "gpus": []}
 
 def recommend(vram):

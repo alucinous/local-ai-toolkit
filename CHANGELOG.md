@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 — public preview
 
 - Add explicit local readiness checks for Docker, Ollama, n8n and AlumiCitadel, plus bounded installed-model inventory.
 - Keep all checks opt-in, reject unexpected responses, ignore proxies and remote Docker contexts, and expose the options in CLI and desktop UI.
@@ -12,6 +12,10 @@
 - Add offline AlumiCitadel model audit summary for schemas 1 and 2, with bounded validation, mismatch categories and provider timing/memory sample counts; no model calls or automatic routing.
 
 - Add advisory per-capability routing candidates from exact audit groups, excluding cloud-tagged entries and never altering model configuration.
+
+- Validate Windows hardware fields and reject malformed GPU memory rows; handle interrupted HTTP responses without crashing.
+- Add a CLI version command, desktop version label, synthetic examples and release verification.
+- Retain the read-only default, offline comparisons and all opt-in behavior. Non-NVIDIA VRAM and external provider support remain out of scope.
 
 ## 0.1.0 — 2026-12-31
 

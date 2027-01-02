@@ -5,7 +5,7 @@ from readiness import ollama_version
 
 def cpu_guidance(hardware):
     ram = hardware.get("ram_bytes")
-    if hardware.get("status") != "ok" or not isinstance(ram, int) or ram <= 0:
+    if hardware.get("status") != "ok" or type(ram) is not int or not 0 < ram <= 2**63-1:
         return {"status": "unavailable"}
     # Reserve at least 4 GiB and 25% of installed RAM for other uses.
     budget = max(0, ram - max(4 * 1024**3, ram // 4))

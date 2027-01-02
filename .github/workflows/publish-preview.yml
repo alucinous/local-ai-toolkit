@@ -1,0 +1,110 @@
+name: Publish verified 0.2.0 preview
+on:
+  push:
+    branches: [main]
+    paths: ["release/0.2.0.json"]
+permissions:
+  contents: read
+concurrency:
+  group: local-ai-toolkit-preview-0.2.0
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      target: ${{ steps.verify.outputs.target }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify exact candidate and successful test matrix
+        id: verify
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          manifest=release/0.2.0.json
+          jq -e 'keys==["target","tests_run","version"] and .version=="0.2.0" and (.target|test("^[a-f0-9]{40}$")) and (.tests_run|type=="number" and .>0 and .==floor)' "$manifest" >/dev/null
+          target="$(jq -r .target "$manifest")"
+          run="$(jq -r .tests_run "$manifest")"
+          git merge-base --is-ancestor "$target" HEAD
+          git show "$target:toolkit.py" | grep -Fx 'VERSION = "0.2.0"'
+          gh api "repos/$GH_REPO/actions/runs/$run" | jq -e --arg sha "$target" '.head_sha==$sha and .head_branch=="main" and .event=="push" and .name=="Tests" and .status=="completed" and .conclusion=="success"' >/dev/null
+          gh api "repos/$GH_REPO/actions/runs/$run/jobs?per_page=100" | jq -e '(.jobs|length)==4 and ([.jobs[].conclusion]|all(.=="success"))' >/dev/null
+          echo "target=$target" >> "$GITHUB_OUTPUT"
+      - name: Create and verify source ZIP from the tested commit
+        env:
+          TARGET: ${{ steps.verify.outputs.target }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/preview"
+          mkdir "$out"
+          git archive --format=zip --prefix=local-ai-toolkit-0.2.0/ -o "$out/local-ai-toolkit-0.2.0.zip" "$TARGET"
+          cd "$out"
+          unzip -t local-ai-toolkit-0.2.0.zip
+          sha256sum local-ai-toolkit-0.2.0.zip > SHA256SUMS.txt
+          sha256sum --strict --check SHA256SUMS.txt
+          unzip -q local-ai-toolkit-0.2.0.zip
+          cd local-ai-toolkit-0.2.0
+          python3 toolkit.py --version | grep -Fx "Local AI Toolkit 0.2.0"
+          python3 toolkit.py --compare examples/before.json examples/after.json --json >/dev/null
+      - name: Prepare release notes
+        env:
+          TARGET: ${{ steps.verify.outputs.target }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          cp release/0.2.0-notes.md "$RUNNER_TEMP/preview/RELEASE_NOTES.md"
+          printf '\nTested commit: %s\n\nCI: https://github.com/%s/actions/runs/%s\n' "$TARGET" "$GH_REPO" "$(jq -r .tests_run release/0.2.0.json)" >> "$RUNNER_TEMP/preview/RELEASE_NOTES.md"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-toolkit-preview
+          path: |
+            ${{ runner.temp }}/preview/local-ai-toolkit-0.2.0.zip
+            ${{ runner.temp }}/preview/SHA256SUMS.txt
+            ${{ runner.temp }}/preview/RELEASE_NOTES.md
+          if-no-files-found: error
+  publish:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: verified-toolkit-preview
+          path: verified
+      - name: Publish new prerelease without replacing existing releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TARGET: ${{ needs.verify.outputs.target }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$TARGET" =~ ^[a-f0-9]{40}$ ]]
+          tag=v0.2.0
+          cd verified
+          sha256sum --strict --check SHA256SUMS.txt
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Release already exists; refusing modification"
+            exit 1
+          fi
+          if ref="$(gh api "repos/$GH_REPO/git/ref/tags/$tag" --jq '.object.sha' 2>/dev/null)"; then
+            [[ "$ref" == "$TARGET" ]] || { echo "Tag points elsewhere"; exit 1; }
+          else
+            gh api --method POST "repos/$GH_REPO/git/refs" -f "ref=refs/tags/$tag" -f "sha=$TARGET" --jq '.ref'
+          fi
+          gh release create "$tag" --verify-tag --prerelease --latest=false \
+            --title "Local AI Toolkit 0.2.0 — Public Preview" \
+            --notes-file RELEASE_NOTES.md local-ai-toolkit-0.2.0.zip SHA256SUMS.txt
+          gh release view "$tag" --json url,isPrerelease,isDraft,tagName,assets | jq -e 'select(.isPrerelease==true and .isDraft==false and .tagName=="v0.2.0" and ([.assets[].name]|sort)==["SHA256SUMS.txt","local-ai-toolkit-0.2.0.zip"])'
